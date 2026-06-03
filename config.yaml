@@ -1,0 +1,49 @@
+# DNS Exporter 配置文件（动态探测模式）
+#
+# 此文件为可选配置：
+#   - 定义 modules（预设的 DNS 服务器探测模板）
+#   - 配置 Exporter 自身参数
+#
+# 探测目标完全由 Prometheus 通过 relabeling 传入，不在此文件中定义
+
+# Exporter 服务配置
+server:
+  port: 9153
+  host: "0.0.0.0"
+
+# 全局 DNS 查询超时（秒）
+query_timeout: 5
+
+# 预设探测模块
+# 用法: /probe?target=www.baidu.com&module=alidns
+modules:
+  alidns:
+    name: "阿里DNS"
+    dns_server: "223.5.5.5"
+    record_type: "A"
+    timeout: 5
+
+  google_dns:
+    name: "GoogleDNS"
+    dns_server: "8.8.8.8"
+    record_type: "A"
+    timeout: 5
+
+  cloudflare_dns:
+    name: "CloudflareDNS"
+    dns_server: "1.1.1.1"
+    record_type: "A"
+    timeout: 5
+
+  charter_dns:
+    name: "CharterDNS"
+    dns_server: "24.196.64.53"
+    record_type: "A"
+    timeout: 5
+
+  comcast_dns:
+    name: "ComcastDNS"
+    dns_server: "75.75.75.75"
+    record_type: "A"
+    timeout: 5
+

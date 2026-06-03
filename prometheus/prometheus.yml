@@ -1,0 +1,93 @@
+# Prometheus 配置文件（DNS Exporter 动态探测模式）
+#
+# DNS Exporter 地址（部署 Exporter 的机器）
+# DNS_EXPORTER_ADDR = "localhost:9153"
+
+global:
+  scrape_interval: 120s
+  evaluation_interval: 60s
+
+scrape_configs:
+  # ============================================================
+  # 方式1：每个 DNS 服务器一个 scrape job（推荐）
+  # 使用 module 参数引用 config.yaml 中的预设模块
+  # ============================================================
+
+  - job_name: 'dns_probe_alidns'
+    metrics_path: /probe
+    params:
+      module: [alidns]           # 引用 config.yaml 中 modules.alidns
+    static_configs:
+      - targets:                 # 这里只写要监控的域名
+          - www.baidu.com
+          - www.qq.com
+          - www.aliyun.com
+          - www.google.com
+    relabel_configs:
+      # 域名 -> __param_domain
+      - source_labels: [__address__]
+        target_label: __param_domain
+      # instance 标签设为域名
+      - source_labels: [__address__]
+        target_label: instance
+      # 将 __address__ 替换为 DNS Exporter 地址
+      - target_label: __address__
+        replacement: "localhost:9153"
+
+  - job_name: 'dns_probe_google'
+    metrics_path: /probe
+    params:
+      module: [google_dns]       # 引用 config.yaml 中 modules.google_dns
+    static_configs:
+      - targets:
+          - www.baidu.com
+          - www.qq.com
+          - www.aliyun.com
+          - www.google.com
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_domain
+      - source_labels: [__address__]
+        target_label: instance
+      - target_label: __address__
+        replacement: "localhost:9153"
+
+  - job_name: 'dns_probe_114dns'
+    metrics_path: /probe
+    params:
+      module: [dns114]
+    static_configs:
+      - targets:
+          - www.baidu.com
+          - www.qq.com
+          - www.aliyun.com
+          - www.google.com
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_domain
+      - source_labels: [__address__]
+        target_label: instance
+      - target_label: __address__
+        replacement: "localhost:9153"
+
+  # ============================================================
+  # 方式2：直接传参（不依赖 module，灵活指定 DNS 服务器）
+  # ============================================================
+
+  # - job_name: 'dns_probe_direct'
+  #   metrics_path: /probe
+  #   params:
+  #     dns_server: ["223.5.5.5"]
+  #     dns_server_name: ["阿里DNS"]
+  #     record_type: ["A"]
+  #   static_configs:
+  #     - targets:
+  #         - www.baidu.com
+  #         - www.qq.com
+  #   relabel_configs:
+  #     - source_labels: [__address__]
+  #       target_label: __param_domain
+  #     - source_labels: [__address__]
+  #       target_label: instance
+  #     - target_label: __address__
+  #       replacement: "localhost:9153"

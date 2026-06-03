@@ -1,0 +1,15 @@
+# Prometheus 配置文件示例
+# 将此内容追加到你的 prometheus.yml 中
+
+global:
+  scrape_interval: 120s       # 建议设为 probe_interval 的 2 倍，避免上一轮探测未完成就被采集
+
+scrape_configs:
+  # 采集 DNS Exporter
+  - job_name: 'dns_exporter'
+    scrape_interval: 120s     # 单独设置，建议 ≥ probe_interval
+    static_configs:
+      - targets:
+          - '192.168.1.100:9153'   # 运行 dns_exporter.py 的机器 IP:端口
+        labels:
+          env: 'production'        # 可选：环境标签
